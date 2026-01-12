@@ -1,0 +1,128 @@
+/**
+ * Test Cases Page - Manage test cases
+ */
+import { useState, useEffect } from 'react';
+import Card from '../components/common/Card';
+import Button from '../components/common/Button';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import Badge from '../components/common/Badge';
+import Table from '../components/common/Table';
+import { testCaseService } from '../services/testCaseService';
+import { format } from 'date-fns';
+
+export default function TestCases() {
+  const [testCases, setTestCases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    loadTestCases();
+  }, []);
+
+  const loadTestCases = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await testCaseService.listTestCases();
+      setTestCases(data);
+    } catch (err) {
+      console.error('Failed to load test cases:', err);
+      setError(err.message || 'Failed to load test cases');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const columns = [
+    {
+      header: 'Name',
+      accessor: 'name',
+      render: (row) => (
+        <div>
+          <div className="font-medium text-gray-900">{row.name}</div>
+          <div className="text-sm text-gray-500">{row.description}</div>
+        </div>
+      ),
+    },
+    {
+      header: 'Tags',
+      accessor: 'tags',
+      render: (row) => (
+        <div className="flex flex-wrap gap-1">
+          {row.tags?.slice(0, 3).map((tag, i) => (
+            <Badge key={i} variant="info" size="sm">{tag}</Badge>
+          ))}
+        </div>
+      ),
+    },
+    {
+      header: 'Last Run',
+      accessor: 'last_run',
+      render: (row) => row.last_run ? format(new Date(row.last_run), 'MMM d, HH:mm') : 'Never',
+    },
+    {
+      header: 'Pass Rate',
+      accessor: 'pass_rate',
+      render: (row) => {
+        const rate = ((row.passed_runs / row.total_runs) * 100) || 0;
+        return (
+          <Badge variant={rate >= 80 ? 'success' : rate >= 50 ? 'warning' : 'error'}>
+            {rate.toFixed(0)}%
+          </Badge>
+        );
+      },
+    },
+    {
+      header: 'Actions',
+      render: (row) => (
+        <div className="flex space-x-2">
+          <Button size="sm" variant="outline">View</Button>
+          <Button size="sm" variant="primary">Run</Button>
+        </div>
+      ),
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <LoadingSpinner size="xl" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 mb-4">Error: {error}</p>
+        <Button onClick={loadTestCases}>Retry</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Test Cases</h1>
+          <p className="text-gray-600 mt-1">Create and manage test scenarios</p>
+        </div>
+        <div className="flex space-x-3">
+          <Button variant="primary">Create Test Case</Button>
+          <Button variant="secondary" onClick={loadTestCases}>Refresh</Button>
+        </div>
+      </div>
+
+      <Card>
+        {testCases.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            <p>No test cases found. Create your first test case to get started.</p>
+            <Button variant="primary" className="mt-4">Create Test Case</Button>
+          </div>
+        ) : (
+          <Table columns={columns} data={testCases} />
+        )}
+      </Card>
+    </div>
+  );
+}

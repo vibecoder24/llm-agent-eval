@@ -1,0 +1,108 @@
+/**
+ * Traces Page - View and explore execution traces
+ */
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import Card from '../components/common/Card';
+import Button from '../components/common/Button';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import Table from '../components/common/Table';
+import { traceService } from '../services/traceService';
+import { format } from 'date-fns';
+
+export default function Traces() {
+  const [traces, setTraces] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    loadTraces();
+  }, []);
+
+  const loadTraces = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await traceService.listTraces({ skip: 0, limit: 50 });
+      setTraces(data);
+    } catch (err) {
+      console.error('Failed to load traces:', err);
+      setError(err.message || 'Failed to load traces');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const columns = [
+    {
+      header: 'Session ID',
+      accessor: 'session_id',
+      render: (row) => (
+        <Link to={`/traces/${row.id}`} className="text-blue-600 hover:text-blue-800 font-medium">
+          {row.session_id || 'N/A'}
+        </Link>
+      ),
+    },
+    {
+      header: 'Test Case',
+      accessor: 'test_case_id',
+      render: (row) => row.test_case_id || '-',
+    },
+    {
+      header: 'Execution Time',
+      accessor: 'execution_time',
+      render: (row) => `${row.execution_time?.toFixed(2) || 0}s`,
+    },
+    {
+      header: 'Steps',
+      accessor: 'execution_steps',
+      render: (row) => row.execution_steps?.length || 0,
+    },
+    {
+      header: 'Created',
+      accessor: 'created_at',
+      render: (row) => row.created_at ? format(new Date(row.created_at), 'MMM d, HH:mm') : 'N/A',
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <LoadingSpinner size="xl" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 mb-4">Error: {error}</p>
+        <Button onClick={loadTraces}>Retry</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Traces</h1>
+          <p className="text-gray-600 mt-1">View and explore agent execution traces</p>
+        </div>
+        <Button variant="secondary" onClick={loadTraces}>
+          Refresh
+        </Button>
+      </div>
+
+      <Card>
+        {traces.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            <p>No traces found. Run some tests to generate traces.</p>
+          </div>
+        ) : (
+          <Table columns={columns} data={traces} />
+        )}
+      </Card>
+    </div>
+  );
+}

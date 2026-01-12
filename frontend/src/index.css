@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* ============================================
+   TAILWIND V4 THEME CUSTOMIZATION
+   ============================================ */
+
+@theme {
+  --color-primary: #0d0d12;
+  --color-secondary: #1a1a24;
+  --color-tertiary: #252532;
+  --color-surface: #2a2a3a;
+
+  --color-accent-primary: #00d4aa;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-orange: #f97316;
+  --color-accent-green: #22c55e;
+  --color-accent-red: #ef4444;
+  --color-accent-yellow: #eab308;
+  --color-accent-blue: #3b82f6;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-indigo: #6366f1;
+  --color-accent-lime: #a3e635;
+
+  --color-content-primary: #ffffff;
+  --color-content-secondary: #9ca3af;
+  --color-content-tertiary: #6b7280;
+
+  --color-divide: #374151;
+  --color-divide-subtle: #1f2937;
+
+  /* Gradient colors for stat cards */
+  --gradient-blue-start: #3b82f6;
+  --gradient-blue-end: #1e40af;
+  --gradient-green-start: #6b8e23;
+  --gradient-green-end: #4a5f1a;
+  --gradient-purple-start: #8b5cf6;
+  --gradient-purple-end: #6d28d9;
+  --gradient-orange-start: #f97316;
+  --gradient-orange-end: #c2410c;
+
+  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ============================================
+   GLOBAL RESETS
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background-color: #0d0d12;
+}
+
+body {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  background-color: #0d0d12;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  min-height: 100vh;
+  background-color: #0d0d12;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+/* ============================================
+   CUSTOM UTILITIES
+   ============================================ */
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Shimmer animation for skeleton loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 25%,
+    var(--bg-surface) 50%,
+    var(--bg-tertiary) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
